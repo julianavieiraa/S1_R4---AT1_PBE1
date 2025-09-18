@@ -2,17 +2,28 @@ const express = require("express");
 const app = express();
 const PORT = 3000;
 
-app.get('/ano/:ano', async (req, res) => {
-    const ano = Number(req.params.ano);
-    const bissexto = (ano % 4 === 0 && ano % 100 !== 0) || (ano % 400 === 0);
+app.get('/saudacao/:nome', (req, res) => {
+    let saudacao;
+    try {
+        const {nome} = req.params;
+        const {hora} = req.query;
+        let horaNum = Number(hora);
+        if (horaNum > 0 && horaNum <= 11) {
+            saudacao = "Bom dia";
+        } else if (horaNum = 12 && horaNum <= 17) {
+            saudacao = "Boa tarde";
+        } else {
+            saudacao = "Boa noite";
+        }
 
-    if (bissexto) {
-        res.send(`O ano ${ano} é bissexto.`);
-    } else {
-        res.send(`O ano ${ano} não é bissexto.`);
+        res.send(`${saudacao}, ${nome}!`);
+
+    } catch (error) {
+        console.log(error);
+        res.status(500).json({ errorMessage: error.message });
     }
 });
 
 app.listen(PORT, () => {
     console.log(`Servidor rodando na porta ${PORT}`);
-});
+}); 
