@@ -2,38 +2,14 @@ const express = require("express");
 const app = express();
 const PORT = 3000;
 
-app.get('/operacao/:tipo', (req, res) => {
-    const {tipo} = req.params;
-    const {numUm, numDois} = req.query;
-    let resultado;
+app.get('/ano/:ano', async (req, res) => {
+    const ano = Number(req.params.ano);
+    const bissexto = (ano % 4 === 0 && ano % 100 !== 0) || (ano % 400 === 0);
 
-    switch (tipo) {
-        case "soma":
-            resultado = Number(numUm) + Number(numDois);
-            res.send(`Resultado da soma: ${resultado}`);
-            return;
-
-        case "subtracao":
-            resultado = Number(numUm) - Number(numDois);
-            res.send(`Resultado da subtração: ${resultado}`);
-            return;
-
-        case "multiplicacao":
-            resultado = Number(numUm) * Number(numDois);
-            res.send(`Resultado da multiplicação: ${resultado}`);
-            return;
-
-        case "divisao":
-            if (numDois === 0) {
-                return res.status(400).send("erroooooo, divisao por 0!!!!!");
-            }
-            resultado = Number(numUm) / Number(numDois);
-            res.send(`Resultado da divisão: ${resultado}`);
-            return;
-
-        default:
-            res.status(400).send("operação digitada inválidaaa!!!!");
-            return;
+    if (bissexto) {
+        res.send(`O ano ${ano} é bissexto.`);
+    } else {
+        res.send(`O ano ${ano} não é bissexto.`);
     }
 });
 
