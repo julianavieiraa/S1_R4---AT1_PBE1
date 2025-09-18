@@ -1,47 +1,42 @@
 const express = require("express");
 const app = express();
-const PORT = 3001;
+const PORT = 3000;
 
-function somar(a, b) {
-    return a + b;
-}
-
-function subtrair(a, b) {
-    return a - b;
-}
-
-function multiplicar(a, b) {
-    return a * b;
-}
-function dividir(a, b) {
-    if (b === 0) {
-        throw new Error("Erro, divisão por 0!!!!!!.");
-    }
-    return a / b;
-
-}
-app.get('/calculadora', (req, res) => {
-    const { operacao, numUm, numDois } = req.query;
+app.get('/operacao/:tipo', (req, res) => {
+    const {tipo} = req.params;
+    const {numUm, numDois} = req.query;
     let resultado;
 
-    try {
-        if (operacao === "soma") {
-            resultado = somar(Number(numUm), Number(numDois));
-        } else if (operacao === "subtracao") {
-            resultado = subtrair(Number(numUm), Number(numDois));
-        } else if (operacao === "multiplicacao") {
-            resultado = multiplicar(Number(numUm), Number(numDois));
-        } else if (operacao === "divisao") {
-            resultado = dividir(Number(numUm), Number(numDois));
-        } else {
-            return res.status(400).send("erro, escolha apenas as operações apresentadas!");
-        }
-        res.send(`Resultado: ${resultado}`);
-    } catch (error) {
-        res.status(500).send(error.message);
+    switch (tipo) {
+        case "soma":
+            resultado = Number(numUm) + Number(numDois);
+            res.send(`Resultado da soma: ${resultado}`);
+            return;
+
+        case "subtracao":
+            resultado = Number(numUm) - Number(numDois);
+            res.send(`Resultado da subtração: ${resultado}`);
+            return;
+
+        case "multiplicacao":
+            resultado = Number(numUm) * Number(numDois);
+            res.send(`Resultado da multiplicação: ${resultado}`);
+            return;
+
+        case "divisao":
+            if (numDois === 0) {
+                return res.status(400).send("erroooooo, divisao por 0!!!!!");
+            }
+            resultado = Number(numUm) / Number(numDois);
+            res.send(`Resultado da divisão: ${resultado}`);
+            return;
+
+        default:
+            res.status(400).send("operação digitada inválidaaa!!!!");
+            return;
     }
 });
 
 app.listen(PORT, () => {
-    console.log(`Servidor rodando${PORT}`);
+    console.log(`Servidor rodando na porta ${PORT}`);
 });
