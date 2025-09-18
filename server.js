@@ -1,103 +1,47 @@
 const express = require("express");
 const app = express();
-const PORT = 3000;
-const fs = require('fs/promises');
-app.use(express.json());
+const PORT = 3001;
 
-async function somarNumeros(numUm, numDois) {
-    try {
-        let resultado = Number(numUm) + Number(numDois);
-        return resultado;
-    } catch (error) {
-        throw new Error(`Erro ao somar os números: ${error.message}`);
-    }
+function somar(a, b) {
+    return a + b;
 }
 
-app.get('/soma/:numUm/:numDois', async (req, res) => {
-    try {
-        const { numUm, numDois } = req.params;
-        const soma = await somarNumeros(numUm, numDois);
-        res.send(`Resultado da soma: ${soma}`);
-
-    } catch (error) {
-        console.log(error);
-        res.status(500).json({ errorMessage: error.message });
-    }
-});
-
-// Subtraçao -----------------------------
-async function subtrairNumeros(numUm, numDois) {
-    try {
-        let resultado = Number(numUm) - (numDois);
-        return resultado;
-    } catch (error) {
-        throw new Error(`Erro ao subtrair os números: ${error.message}`);
-    }
+function subtrair(a, b) {
+    return a - b;
 }
 
-app.get('/subtracao/:numUm/:numDois', async (req, res) => {
-    try {
-        const { numUm, numDois } = req.params;
-        const subtracao = await subtrairNumeros(numUm, numDois);
-        res.send(`Resultado da subtração: ${subtracao}`);
-    } catch (error) {
-        console.log(error);
-        res.status(500).json({ errorMessage: error.message });
-    }
-
-});
-
-
-// Multiplicação----------------------------
-async function mltiplicarNumeros(numUm, numDois) {
-    try {
-        let resultado = Number(numUm) * Number(numDois);
-        return resultado;
-    } catch (error) {
-        throw new Error(`Erro ao multiplicar os números: ${error.message}`);
-    }
+function multiplicar(a, b) {
+    return a * b;
 }
-
-app.get('/multiplicacao/:numUm/:numDois', async (req, res) => {
-    try {
-        const { numUm, numDois } = req.params;
-        const multiplicacao = await multiplicarNumeros(numUm, numDois);
-        res.send(`Resultado da subtração: ${multiplicacao}`);
-    } catch (error) {
-        console.log(error);
-        res.status(500).json({ errorMessage: error.message });
+function dividir(a, b) {
+    if (b === 0) {
+        throw new Error("Erro, divisão por 0!!!!!!.");
     }
-});
+    return a / b;
 
-async function dividirNumeros(numUm, numDois) {
-    try {
-        let resultado = Number(numUm) / Number(numDois);
-        return resultado;
-    } catch (error) {
-        throw new Error(`Erro ao somar os números: ${error.message}`);
-    }
 }
+app.get('/calculadora', (req, res) => {
+    const { operacao, numUm, numDois } = req.query;
+    let resultado;
 
-app.get('/divisao/:numUm/:numDois', async (req, res) => {
-try {
-        const { numUm, numDois } = req.params;
-    if (Number(numDois) === 0) {
-        return res.status(400).send("Erro, divisão por zero!!!!!!");
+    try {
+        if (operacao === "soma") {
+            resultado = somar(Number(numUm), Number(numDois));
+        } else if (operacao === "subtracao") {
+            resultado = subtrair(Number(numUm), Number(numDois));
+        } else if (operacao === "multiplicacao") {
+            resultado = multiplicar(Number(numUm), Number(numDois));
+        } else if (operacao === "divisao") {
+            resultado = dividir(Number(numUm), Number(numDois));
+        } else {
+            return res.status(400).send("erro, escolha apenas as operações apresentadas!");
+        }
+        res.send(`Resultado: ${resultado}`);
+    } catch (error) {
+        res.status(500).send(error.message);
     }
-    const divisao = await dividirNumeros(numUm,numDois);
-    res.send(`Resultado da divisão: ${divisao}`);
-} catch (error) {
-            console.log(error);
-        res.status(500).json({ errorMessage: error.message });
-}
 });
 
 app.listen(PORT, () => {
-    console.log(`Servidor rodando na porta ${PORT}`);
+    console.log(`Servidor rodando${PORT}`);
 });
-
-
-
-
-
-
